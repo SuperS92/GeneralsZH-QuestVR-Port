@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">양쪽 그립 버튼을 누른 채 오른쪽 스틱을 위아래로 움직이면 전장을 15°씩 기울입니다. 왼쪽으로 움직이면 초기화됩니다. 단계 사이에는 스틱을 중앙으로 되돌리세요. 각도는 저장됩니다. 테이블탑 모드에서만 사용할 수 있습니다.</string>
     <string name="quest_gameplay_passthrough">전장 주변 (실험적)</string>
     <string name="quest_gameplay_passthrough_desc">전장 주변에 실제 방을 표시합니다. 추가 그래픽 처리가 필요합니다. 변경 후 게임과 런처를 완전히 다시 시작하세요.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">포인터 진단</string>
+    <string name="quest_pointer_diagnostics_desc">컨트롤러 상태와 포인터 렌더링을 기기에 기록합니다. 변경 후 게임을 완전히 종료하고 다시 시작하세요. 문제를 재현한 후 보고서를 여세요. 테스트 후 끄세요.</string>
+    <string name="quest_pointer_report">포인터 보고서</string>
+    <string name="quest_pointer_report_desc">포인터 로그와 기기 및 앱 버전을 보고 공유합니다. 계정, 저장 데이터, 게임 파일은 포함하지 않습니다.</string>
 </resources>

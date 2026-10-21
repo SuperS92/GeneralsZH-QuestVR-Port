@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">Przytrzymaj oba przyciski chwytu i wychyl prawy drążek w górę lub w dół, aby pochylić pole o 15°. Wychylenie w lewo resetuje kąt. Między krokami wróć drążkiem do środka. Kąt jest zapisywany. Tylko w trybie stołowym.</string>
     <string name="quest_gameplay_passthrough">Wokół pola bitwy (eksperymentalne)</string>
     <string name="quest_gameplay_passthrough_desc">Pokazuje pokój wokół pola bitwy. Wymaga dodatkowej pracy układu graficznego. Po zmianach całkowicie uruchom ponownie grę i launcher.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Diagnostyka wskaźnika</string>
+    <string name="quest_pointer_diagnostics_desc">Zapisuje lokalnie stan kontrolera i rysowanie wskaźnika. Po zmianie całkowicie zamknij i uruchom grę ponownie. Odtwórz problem i otwórz raport. Wyłącz po teście.</string>
+    <string name="quest_pointer_report">Raport wskaźnika</string>
+    <string name="quest_pointer_report_desc">Wyświetl i udostępnij logi wskaźnika oraz wersje urządzenia i aplikacji. Bez kont, zapisów i plików gry.</string>
 </resources>

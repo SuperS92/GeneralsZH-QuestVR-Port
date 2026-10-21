@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">按住两侧握持键，将右摇杆向上或向下拨动，每次倾斜战场15°。向左拨动可重置。每次操作后将摇杆回中。角度会保存。仅适用于桌面模式。</string>
     <string name="quest_gameplay_passthrough">战场周围 (实验性)</string>
     <string name="quest_gameplay_passthrough_desc">在战场周围显示真实房间。需要额外的图形处理。更改后请完全重启游戏和启动器。</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">指针诊断</string>
+    <string name="quest_pointer_diagnostics_desc">在本机记录控制器状态和指针绘制情况。更改后请完全关闭并重启游戏。重现问题后打开报告，测试结束后关闭此选项。</string>
+    <string name="quest_pointer_report">指针报告</string>
+    <string name="quest_pointer_report_desc">查看和分享指针日志及设备、应用版本。不包含账号、存档或游戏文件。</string>
 </resources>

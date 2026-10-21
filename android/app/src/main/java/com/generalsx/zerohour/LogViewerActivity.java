@@ -68,6 +68,29 @@ import java.io.Reader;
 import java.nio.CharBuffer;
 
 public class LogViewerActivity extends Activity {
+    // GeneralsX @feature Codex 21/10/2026 A pointer-only report never includes network logs, saves or preferences.
+    private boolean pointerOnly() {
+        return BuildConfig.QUEST_VR && getIntent().getBooleanExtra("quest_pointer_only", false);
+    }
+
+    private String pointerDeviceInfo() {
+        String version;
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            version = info.versionName + " / " + info.getLongVersionCode();
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            version = "unavailable: " + e.getClass().getSimpleName();
+        }
+        return "Quest pointer report v2\nApp: " + version + "\nTest: " + BuildConfig.QUEST_TEST_LABEL
+            + "\nModel: " + android.os.Build.MODEL + "\nOS build: " + android.os.Build.DISPLAY
+            + "\nAndroid API: " + android.os.Build.VERSION.SDK_INT
+            + "\nTAA mode (0=Off, 1=Medium, 2=Full, 3=Lite): " + SetupActivity.getQuestTaaMode(this)
+            + "\nGameplay passthrough: " + SetupActivity.getQuestGameplayPassthrough(this)
+            + "\nFlat-screen passthrough: " + SetupActivity.getQuestFrontendPassthrough(this)
+            + "\nRender scale choice: " + SetupActivity.getQuestRenderScale(this)
+            + "\nRecorded: " + new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", java.util.Locale.ROOT).format(new java.util.Date())
+            + "\nSettings above are current launcher choices; restart is required to apply changes.\nAPI success does not establish correct visible pixels.\n";
+    }
 
     // Cap how much we read/display: crash-looping sessions can produce
     // megabytes, and this is a plain TextView, not a virtualized log viewer.
@@ -179,6 +202,17 @@ public class LogViewerActivity extends Activity {
     }
 
     private void loadLogs() {
+        if (pointerOnly()) {
+            StringBuilder pointer = new StringBuilder(pointerDeviceInfo());
+            for (String name : new String[] {"quest-pointer.log", "quest-pointer.log.prev"}) {
+                File log = new File(getFilesDir(), name);
+                pointer.append("\n--- ").append(name).append(" ---\n");
+                pointer.append(log.isFile() ? readHeadAndTail(log) : "No pointer recording available. Enable pointer diagnostics and fully restart the game.\n");
+            }
+            combinedLog = pointer.toString();
+            logText().setText(combinedLog);
+            return;
+        }
         StringBuilder sb = new StringBuilder();
 
         File crashLog = new File(getFilesDir(), "crash.log");
@@ -219,6 +253,13 @@ public class LogViewerActivity extends Activity {
     }
 
     private void clearLogs() {
+        if (pointerOnly()) {
+            new File(getFilesDir(), "quest-pointer.log").delete();
+            new File(getFilesDir(), "quest-pointer.log.prev").delete();
+            loadLogs();
+            Toast.makeText(this, R.string.logviewer_toast_cleared, Toast.LENGTH_SHORT).show();
+            return;
+        }
         new File(getFilesDir(), "crash.log").delete();
         new File(getFilesDir(), "crash-prev.log").delete();
         File extDir = getExternalFilesDir(null);
@@ -253,10 +294,19 @@ public class LogViewerActivity extends Activity {
     // this file) -- the receiving app decides what it can handle, not us.
     private void shareLogAsFile() {
         try {
-            File zipFile = new File(getCacheDir(), "generalszh-logs.zip");
+            File zipFile = new File(getCacheDir(), pointerOnly() ? "quest-pointer-report.zip" : "generalszh-logs.zip");
             int fileCount = 0;
             try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(
                     new java.io.FileOutputStream(zipFile, false))) {
+                if (BuildConfig.QUEST_VR) {
+                    zos.putNextEntry(new java.util.zip.ZipEntry("quest-pointer-device.txt"));
+                    zos.write(pointerDeviceInfo().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    zos.closeEntry();
+                    fileCount++;
+                    fileCount += addLogFileToZip(zos, new File(getFilesDir(), "quest-pointer.log"));
+                    fileCount += addLogFileToZip(zos, new File(getFilesDir(), "quest-pointer.log.prev"));
+                }
+                if (!pointerOnly()) {
                 fileCount += addLogFileToZip(zos, new File(getFilesDir(), "crash.log"));
                 fileCount += addLogFileToZip(zos, new File(getFilesDir(), "crash-prev.log"));
                 File extDir = getExternalFilesDir(null);
@@ -286,6 +336,7 @@ public class LogViewerActivity extends Activity {
                         }
                     }
                     fileCount += addLogFileToZip(zos, newest);
+                }
                 }
             }
 

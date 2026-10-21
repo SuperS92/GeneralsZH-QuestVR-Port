@@ -179,7 +179,7 @@
     {
       "path": "android/app/src/main/java/com/generalsx/zerohour/SetupActivity.java",
       "upstreamCommit": "576e2265bf271176028d1cef4f2b3fe8caa20b34",
-      "purpose": "Quest launcher settings, grouped independent passthrough controls, saved preference IDs retained",
+      "purpose": "Quest launcher settings, grouped independent passthrough controls, saved preference IDs retained; Quest-only opt-in pointer recording and report entry",
       "risk": "Android app isolation",
       "owningTest": "Java compile and merged manifest; import/relaunch hardware gate; normal-play versus replay detailed trace lifecycle hardware gate; preference-ID preservation and all locale resource parity",
       "removalCondition": "Upstream provides equivalent optional platform support"
@@ -673,6 +673,14 @@
       "risk": "Quest-private file initialization",
       "owningTest": "production Java marker fixtures; Quest Java compilation; crossplay evidence remains per build/match",
       "removalCondition": "Upstream offers configurable platform-specific crossplay defaults"
+    },
+    {
+      "path": "android/app/src/main/java/com/generalsx/zerohour/LogViewerActivity.java",
+      "upstreamCommit": "576e2265bf271176028d1cef4f2b3fe8caa20b34",
+      "purpose": "Quest-only pointer report and metadata; ordinary Android logging preserved",
+      "risk": "opt-in diagnostics/export",
+      "owningTest": "both launcher compilations, source isolation and pointer recorder host tests",
+      "removalCondition": "Upstream provides equivalent Quest diagnostics"
     }
   ],
   "followUpUpstreamCommit": "8ef2349af61c5e67fd8de82ebd5c34e8df794173",

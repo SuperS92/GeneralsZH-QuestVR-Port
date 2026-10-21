@@ -53,6 +53,19 @@ If the laser pointer or unit indicators become invisible or shrink to small
 green dots, a clean reinstall may help. This recovered the indicators in headset
 testing, but the underlying cause has not been established.
 
+On diagnostic builds with **Tools → Pointer diagnostics**, enable that option,
+fully close and restart the game, and reproduce the issue in a skirmish for
+about 20 seconds. Move the controller and try selecting a unit. Close the game,
+open **Tools → Pointer report**, and use **Share** to export the ZIP. Turn the
+diagnostic option off and restart after testing.
+
+The pointer-only report contains up to two 256 KiB recordings and device/app
+versions plus a few graphics choices. It excludes account/network logs, saves,
+game files, serial numbers and the full preferences file. A successful graphics
+API call is not proof that the pointer reached the screen; a short video or a
+description of the moving square helps interpret the report. If a clean
+reinstall has already failed to help, report the issue rather than repeating it.
+
 1. Back up your saves to a computer or another location outside this app's
    storage before uninstalling. Verify that the backup is readable. The saves
    are in the app's private `files/UserData/ZeroHour/Save` directory; accessing

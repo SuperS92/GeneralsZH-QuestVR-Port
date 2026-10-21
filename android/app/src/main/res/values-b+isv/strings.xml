@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">Držite oba pritiska hvata i dvigajte pravy stik gore ili dolu za naklon pola v korakah 15°. Vlevo vrati normalny pogled. Medžu korakami vratite stik do centra. Ugol se shranjaje. Samo v stolnom režimu.</string>
     <string name="quest_gameplay_passthrough">Okolo bojnogo polja (eksperimentalno)</string>
     <string name="quest_gameplay_passthrough_desc">Pokazuje vašu sobu okolo bojnogo polja. Potrěbuje dodatkovu grafičnu rabotu. Po izměnah polno restartujte igru i spustnik.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Diagnostika ukazatelja</string>
+    <string name="quest_pointer_diagnostics_desc">Zapisuje lokalno stav kontrolera i risovanje ukazatelja. Poslě izměny polno zakryjte i iznova zapustite igru. Povtorite problem i otvorite raport. Poslě testa izključite.</string>
+    <string name="quest_pointer_report">Raport ukazatelja</string>
+    <string name="quest_pointer_report_desc">Pokazati i poděliti logi ukazatelja i versije ustrojstva i aplikacije. Bez kontov, zapisov i fajlov igry.</string>
 </resources>

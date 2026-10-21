@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">Mantén ambos botones de agarre y mueve el stick derecho arriba o abajo para inclinar el campo en pasos de 15°. A la izquierda restablece el ángulo. Centra el stick entre pasos. El ángulo se guarda. Solo en modo tablero.</string>
     <string name="quest_gameplay_passthrough">Detrás del campo de batalla (experimental)</string>
     <string name="quest_gameplay_passthrough_desc">Muestra tu habitación alrededor del campo de batalla. Requiere trabajo gráfico adicional. Reinicia por completo el juego y el lanzador tras los cambios.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Diagnóstico del puntero</string>
+    <string name="quest_pointer_diagnostics_desc">Registra localmente el estado del mando y el dibujo del puntero. Cierra por completo y reinicia el juego tras cambiar esta opción. Reproduce el problema y abre el informe. Desactívala tras la prueba.</string>
+    <string name="quest_pointer_report">Informe del puntero</string>
+    <string name="quest_pointer_report_desc">Ver y compartir registros del puntero y versiones del dispositivo y la app. Sin cuentas, partidas guardadas ni archivos del juego.</string>
 </resources>

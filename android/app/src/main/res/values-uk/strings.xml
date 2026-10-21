@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">Утримуйте обидві кнопки захоплення та відхиляйте правий стік угору або вниз для нахилу поля з кроком 15°. Ліворуч — скидання. Між кроками повертайте стік у центр. Кут зберігається. Лише для настільного режиму.</string>
     <string name="quest_gameplay_passthrough">Навколо поля бою (експериментально)</string>
     <string name="quest_gameplay_passthrough_desc">Показує кімнату навколо поля бою. Потребує додаткових графічних ресурсів. Після змін повністю перезапустіть гру та лаунчер.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Діагностика вказівника</string>
+    <string name="quest_pointer_diagnostics_desc">Локально записує стан контролера та відображення вказівника. Після зміни повністю закрийте й перезапустіть гру. Відтворіть проблему та відкрийте звіт. Після тесту вимкніть.</string>
+    <string name="quest_pointer_report">Звіт про вказівник</string>
+    <string name="quest_pointer_report_desc">Перегляд і надсилання журналів вказівника та версій пристрою й програми. Без облікових записів, збережень і файлів гри.</string>
 </resources>

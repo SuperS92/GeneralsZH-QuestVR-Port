@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">Maintenez les deux boutons de prise et poussez le stick droit vers le haut ou le bas pour incliner le terrain par pas de 15°. Vers la gauche réinitialise la vue. Recentrez le stick entre chaque pas. L’angle est enregistré. Mode plateau uniquement.</string>
     <string name="quest_gameplay_passthrough">Derrière le terrain (expérimental)</string>
     <string name="quest_gameplay_passthrough_desc">Affiche votre pièce autour du terrain. Demande du travail graphique supplémentaire. Redémarrez complètement le jeu et le lanceur après modification.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Diagnostic du pointeur</string>
+    <string name="quest_pointer_diagnostics_desc">Enregistre localement les états de la manette et le rendu du pointeur. Fermez complètement puis relancez le jeu après toute modification. Reproduisez le problème, puis ouvrez le rapport. Désactivez après le test.</string>
+    <string name="quest_pointer_report">Rapport du pointeur</string>
+    <string name="quest_pointer_report_desc">Afficher et partager les journaux du pointeur et les versions du casque et de l’application. Aucun compte, sauvegarde ou fichier du jeu.</string>
 </resources>

@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">Segure os dois botões de agarrar e mova o analógico direito para cima ou para baixo para inclinar o campo em passos de 15°. Para a esquerda redefine o ângulo. Centralize entre os passos. O ângulo é salvo. Apenas no modo tabuleiro.</string>
     <string name="quest_gameplay_passthrough">Ao redor do campo de batalha (experimental)</string>
     <string name="quest_gameplay_passthrough_desc">Mostra seu ambiente ao redor do campo de batalha. Exige processamento gráfico adicional. Reinicie completamente o jogo e o launcher após alterações.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Diagnóstico do ponteiro</string>
+    <string name="quest_pointer_diagnostics_desc">Registra localmente o estado do controle e a renderização do ponteiro. Feche totalmente e reinicie o jogo após alterar. Reproduza o problema e abra o relatório. Desative após o teste.</string>
+    <string name="quest_pointer_report">Relatório do ponteiro</string>
+    <string name="quest_pointer_report_desc">Veja e compartilhe logs do ponteiro e versões do dispositivo e aplicativo. Sem contas, jogos salvos ou arquivos do jogo.</string>
 </resources>

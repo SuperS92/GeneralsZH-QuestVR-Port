@@ -467,4 +467,10 @@
     <string name="quest_tabletop_tilt_desc">Hold both grips and flick the right stick up or down to tilt the battlefield in 15° steps. Flick left to reset. Return the stick to center between steps. The angle is saved. Tabletop mode only.</string>
     <string name="quest_gameplay_passthrough">Behind the battlefield (experimental)</string>
     <string name="quest_gameplay_passthrough_desc">Show your room around the battlefield. Adds rendering work. Fully restart the game and launcher after changes.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Pointer diagnostics</string>
+    <string name="quest_pointer_diagnostics_desc">Records controller status and pointer rendering locally. Fully close and restart the game after changing this. Reproduce the problem, then open the pointer report. Turn off after testing.</string>
+    <string name="quest_pointer_report">Pointer report</string>
+    <string name="quest_pointer_report_desc">View and share pointer logs and device/app versions. No accounts, saves or game files.</string>
 </resources>

@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">اضغط زري الإمساك معًا وحرّك العصا اليمنى لأعلى أو لأسفل لإمالة الساحة بخطوات 15°. حرّكها لليسار لإعادة الضبط. أعد العصا للوسط بين الخطوات. تُحفظ الزاوية. في وضع الطاولة فقط.</string>
     <string name="quest_gameplay_passthrough">حول ساحة المعركة (تجريبي)</string>
     <string name="quest_gameplay_passthrough_desc">اعرض غرفتك حول ساحة المعركة. يتطلب معالجة رسومية إضافية. أعد تشغيل اللعبة والمشغّل بالكامل بعد التغيير.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">تشخيص المؤشر</string>
+    <string name="quest_pointer_diagnostics_desc">يسجل حالة وحدة التحكم ورسم المؤشر محليًا. أغلق اللعبة بالكامل وأعد تشغيلها بعد التغيير. أعد إظهار المشكلة ثم افتح التقرير. أوقفه بعد الاختبار.</string>
+    <string name="quest_pointer_report">تقرير المؤشر</string>
+    <string name="quest_pointer_report_desc">عرض ومشاركة سجلات المؤشر وإصدارات الجهاز والتطبيق. بدون حسابات أو ملفات حفظ أو ملفات اللعبة.</string>
 </resources>

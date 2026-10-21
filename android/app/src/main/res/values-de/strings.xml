@@ -460,4 +460,10 @@
     <string name="quest_tabletop_tilt_desc">Beide Grip-Tasten halten und den rechten Stick nach oben oder unten bewegen, um das Spielfeld in 15°-Schritten zu kippen. Nach links setzt den Winkel zurück. Den Stick zwischen den Schritten zentrieren. Der Winkel wird gespeichert. Nur im Tabletop-Modus.</string>
     <string name="quest_gameplay_passthrough">Hinter dem Spielfeld (experimentell)</string>
     <string name="quest_gameplay_passthrough_desc">Zeigt dein Zimmer rund um das Spielfeld. Benötigt zusätzliche Grafikleistung. Nach Änderungen Spiel und Launcher vollständig neu starten.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Pointer-Diagnose</string>
+    <string name="quest_pointer_diagnostics_desc">Zeichnet Controllerstatus und Pointer-Darstellung lokal auf. Nach Änderungen das Spiel vollständig schließen und neu starten. Fehler nachstellen und anschließend den Pointer-Bericht öffnen. Nach dem Test ausschalten.</string>
+    <string name="quest_pointer_report">Pointer-Bericht</string>
+    <string name="quest_pointer_report_desc">Pointer-Logs und Geräte-/App-Version anzeigen und teilen. Keine Konten, Spielstände oder Spieldateien.</string>
 </resources>

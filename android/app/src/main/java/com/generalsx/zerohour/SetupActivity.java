@@ -2481,6 +2481,32 @@ public class SetupActivity extends Activity {
         loggingSwitch.setOnCheckedChangeListener((button, checked) -> setLoggingDisabled(!checked));
         UiKit.divider(content);
 
+        // GeneralsX @feature Codex 21/10/2026 Opt-in pointer evidence is stored separately from accounts and game data.
+        if (BuildConfig.QUEST_VR) {
+            File pointerMarker = new File(getFilesDir(), "quest_pointer_diagnostics.enabled");
+            SwitchCompat pointerLogging = UiKit.switchRow(content,
+                getString(R.string.quest_pointer_diagnostics), getString(R.string.quest_pointer_diagnostics_desc));
+            pointerLogging.setChecked(pointerMarker.isFile());
+            pointerLogging.setOnCheckedChangeListener((button, enabled) -> {
+                try {
+                    if (enabled) {
+                        if (!pointerMarker.isFile() && !pointerMarker.createNewFile()) throw new java.io.IOException("Cannot enable pointer diagnostics");
+                        setLoggingDisabled(false);
+                        loggingSwitch.setChecked(true);
+                    } else if (pointerMarker.exists() && !pointerMarker.delete()) {
+                        throw new java.io.IOException("Cannot disable pointer diagnostics");
+                    }
+                } catch (java.io.IOException e) {
+                    Toast.makeText(this, getString(R.string.setup_toast_options_save_failed, e.getMessage()), Toast.LENGTH_LONG).show();
+                    button.setChecked(pointerMarker.isFile());
+                }
+            });
+            UiKit.listRow(content, R.drawable.ic_gzh_share, getString(R.string.quest_pointer_report),
+                getString(R.string.quest_pointer_report_desc), () -> startActivity(
+                    new Intent(this, LogViewerActivity.class).putExtra("quest_pointer_only", true)));
+            UiKit.divider(content);
+        }
+
         for (int i = 0; i < DIAGNOSTIC_MARKERS.length; i++) {
             if (i > 0) {
                 UiKit.divider(content);

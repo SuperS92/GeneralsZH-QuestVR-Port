@@ -462,4 +462,10 @@
     <string name="quest_tabletop_tilt_desc">Удерживайте обе кнопки захвата и отклоняйте правый стик вверх или вниз для наклона поля с шагом 15°. Влево — сброс. Между шагами возвращайте стик в центр. Угол сохраняется. Только для настольного режима.</string>
     <string name="quest_gameplay_passthrough">Вокруг поля боя (экспериментально)</string>
     <string name="quest_gameplay_passthrough_desc">Показывает комнату вокруг поля боя. Требует дополнительных ресурсов графики. После изменения полностью перезапустите игру и лаунчер.</string>
+
+    <!-- GeneralsX @feature Codex 21/10/2026 Optional pointer report. -->
+    <string name="quest_pointer_diagnostics">Диагностика указателя</string>
+    <string name="quest_pointer_diagnostics_desc">Локально записывает состояние контроллера и отрисовку указателя. После изменения полностью закройте и перезапустите игру. Воспроизведите проблему и откройте отчёт. После теста отключите.</string>
+    <string name="quest_pointer_report">Отчёт об указателе</string>
+    <string name="quest_pointer_report_desc">Просмотр и отправка логов указателя и версий устройства и приложения. Без аккаунтов, сохранений и игровых файлов.</string>
 </resources>

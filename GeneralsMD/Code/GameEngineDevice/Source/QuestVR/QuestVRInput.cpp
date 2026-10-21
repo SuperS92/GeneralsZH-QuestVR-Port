@@ -15,6 +15,10 @@
 #include "VRDevice/QuestXRInterface.h"
 #include "VRDevice/QuestVRMath.h"
 #include "VRDevice/QuestComfort.h"
+#include "VRDevice/QuestPointerGeometry.h"
+#include "VRDevice/QuestPointerDiagnostics.h"
+#include "WW3D2/dx8wrapper.h"
+#include <SDL3/SDL_system.h>
 #include <cstdlib>
 
 #include "Common/Debug.h"
@@ -60,16 +64,96 @@
 
 namespace
 {
+// GeneralsX @bugfix Codex 21/10/2026 Isolate feedback from legacy line rescaling, dynamic vertex contents and deferred sorting.
+QuestPointer::Diagnostics g_pointerDiagnostics;
+class QuestFeedbackLine3DClass : public Line3DClass
+{
+    W3DMPO_CODE(QuestFeedbackLine3DClass)
+    QuestPointer::Mesh mesh;
+    bool overlay;
+public:
+    unsigned draws=0, failures=0;
+    HRESULT lastResult=S_OK;
+    QuestFeedbackLine3DClass(const Vector3 &start,const Vector3 &end,float width,
+        float red,float green,float blue,float opacity,bool isOverlay=false) :
+        Line3DClass(start,end,width,red,green,blue,opacity),overlay(isOverlay) { Reset(start,end,width); Set_Sort_Level(0); }
+    void Reset(const Vector3 &start,const Vector3 &end,float width) {
+        mesh=QuestPointer::build({start.X,start.Y,start.Z},{end.X,end.Y,end.Z},width,0);
+        Length=mesh.length; Width=width;
+    }
+    const QuestPointer::Mesh &geometry() const { return mesh; }
+    void Render(RenderInfoClass &) override {
+        if (Is_Hidden()||!mesh.valid) return;
+        auto *device=DX8Wrapper::_Get_D3D_Device8();
+        if (!device) return;
+        const auto color=DX8Wrapper::Convert_Color(Color);
+        for (auto &vertex:mesh.vertices) vertex.color=color;
+        ++draws;
+        lastResult=device->SetRenderState(D3DRS_ZFUNC,overlay?D3DCMP_ALWAYS:D3DCMP_LESSEQUAL);
+        if (SUCCEEDED(lastResult)) lastResult=device->DrawPrimitiveUP(D3DPT_TRIANGLELIST,12,mesh.vertices.data(),sizeof(QuestPointer::Vertex));
+        if (FAILED(lastResult)) ++failures;
+    }
+};
+
+// GeneralsX @bugfix Codex 21/10/2026 Capture/restore actual D3D state around direct draws; leave the engine's shadow state untouched.
+class QuestFeedbackPass
+{
+    IDirect3DDevice8 *device;
+    DWORD block=0;
+    bool restored=false;
+public:
+    HRESULT setup=S_OK,restore=S_OK;
+    explicit QuestFeedbackPass(IDirect3DDevice8 *value):device(value) {
+        if (!device) { setup=E_FAIL; return; }
+        setup=device->CreateStateBlock(D3DSBT_ALL,&block);
+        if (FAILED(setup)) return;
+        auto state=[&](D3DRENDERSTATETYPE key,DWORD value) { const auto hr=device->SetRenderState(key,value); if (FAILED(hr)&&SUCCEEDED(setup)) setup=hr; };
+        auto stage=[&](DWORD index,D3DTEXTURESTAGESTATETYPE key,DWORD value) { const auto hr=device->SetTextureStageState(index,key,value); if (FAILED(hr)&&SUCCEEDED(setup)) setup=hr; };
+        auto check=[&](HRESULT hr) { if (FAILED(hr)&&SUCCEEDED(setup)) setup=hr; };
+        D3DMATRIX identity{}; identity._11=identity._22=identity._33=identity._44=1.0f;
+        check(device->SetTransform(D3DTS_WORLD,&identity));
+        check(device->SetVertexShader(D3DFVF_XYZ|D3DFVF_DIFFUSE));
+        check(device->SetPixelShader(0));
+        check(device->SetTexture(0,nullptr)); check(device->SetTexture(1,nullptr));
+        state(D3DRS_LIGHTING,FALSE); state(D3DRS_FOGENABLE,FALSE);
+        state(D3DRS_ALPHATESTENABLE,FALSE); state(D3DRS_STENCILENABLE,FALSE);
+        state(D3DRS_CLIPPLANEENABLE,0); state(D3DRS_VERTEXBLEND,D3DVBF_DISABLE);
+        state(D3DRS_INDEXEDVERTEXBLENDENABLE,FALSE);
+        state(D3DRS_CULLMODE,D3DCULL_NONE); state(D3DRS_FILLMODE,D3DFILL_SOLID);
+        state(D3DRS_ZENABLE,D3DZB_TRUE); state(D3DRS_ZWRITEENABLE,FALSE);
+        state(D3DRS_ALPHABLENDENABLE,TRUE); state(D3DRS_BLENDOP,D3DBLENDOP_ADD);
+        state(D3DRS_SRCBLEND,D3DBLEND_SRCALPHA); state(D3DRS_DESTBLEND,D3DBLEND_INVSRCALPHA);
+        state(D3DRS_COLORWRITEENABLE,D3DCOLORWRITEENABLE_RED|D3DCOLORWRITEENABLE_GREEN|D3DCOLORWRITEENABLE_BLUE|D3DCOLORWRITEENABLE_ALPHA);
+        stage(0,D3DTSS_COLOROP,D3DTOP_SELECTARG1); stage(0,D3DTSS_COLORARG1,D3DTA_DIFFUSE);
+        stage(0,D3DTSS_ALPHAOP,D3DTOP_SELECTARG1); stage(0,D3DTSS_ALPHAARG1,D3DTA_DIFFUSE);
+        stage(0,D3DTSS_TEXTURETRANSFORMFLAGS,D3DTTFF_DISABLE);
+        stage(1,D3DTSS_COLOROP,D3DTOP_DISABLE); stage(1,D3DTSS_ALPHAOP,D3DTOP_DISABLE);
+    }
+    void finish() {
+        if (restored) return;
+        restored=true;
+        if (!device||!block) return;
+        restore=device->ApplyStateBlock(block);
+        const auto deleted=device->DeleteStateBlock(block); block=0;
+        if (SUCCEEDED(restore)&&FAILED(deleted)) restore=deleted;
+        if (FAILED(restore)) {
+            DX8Wrapper::Invalidate_Cached_Render_States();
+            __android_log_print(ANDROID_LOG_ERROR,"GeneralsXR","Pointer feedback state restore failed: 0x%08x",static_cast<unsigned>(restore));
+        }
+    }
+    ~QuestFeedbackPass() { finish(); }
+};
+
 // GeneralsX @bugfix Codex 18/09/2026 Selection feedback must remain legible
 // after the opaque battlefield has populated the eye depth buffer. Keep the
 // controller ray depth-tested, but render box and health feedback as a true
 // alpha overlay without feeding WW3D's shared static-sort list.
-class QuestOverlayLine3DClass final : public Line3DClass
+class QuestOverlayLine3DClass final : public QuestFeedbackLine3DClass
 {
 	public:
 		QuestOverlayLine3DClass(const Vector3 &start, const Vector3 &end,
 			float width, float red, float green, float blue, float opacity) :
-			Line3DClass(start, end, width, red, green, blue, opacity)
+			QuestFeedbackLine3DClass(start, end, width, red, green, blue, opacity, true)
 		{
 			Shader.Set_Depth_Compare(ShaderClass::PASS_ALWAYS);
 			Shader.Set_Depth_Mask(ShaderClass::DEPTH_WRITE_DISABLE);
@@ -139,9 +223,9 @@ struct BoxSelectionState
 
 BoxSelectionState g_boxSelection;
 SimpleSceneClass *g_pointerScene = nullptr;
-Line3DClass *g_rayLines[2] = {nullptr, nullptr};
-Line3DClass *g_boxLines[4] = {nullptr, nullptr, nullptr, nullptr};
-Line3DClass *g_healthFill[kMaximumSelectionMarkers] = {};
+QuestFeedbackLine3DClass *g_rayLines[2] = {nullptr, nullptr};
+QuestFeedbackLine3DClass *g_boxLines[4] = {nullptr, nullptr, nullptr, nullptr};
+QuestFeedbackLine3DClass *g_healthFill[kMaximumSelectionMarkers] = {};
 Int g_lastDiagnosticMarkerCount = -1;
 Vector3 g_boxRight(1.0f, 0.0f, 0.0f);
 Vector3 g_boxForward(0.0f, 1.0f, 0.0f);
@@ -484,7 +568,7 @@ void ensurePointerScene()
 		const Real red = hand == static_cast<Int>(kRightHand) ? 0.35f : 1.0f;
 		const Real green = hand == static_cast<Int>(kRightHand) ? 0.85f : 0.72f;
 		const Real blue = hand == static_cast<Int>(kRightHand) ? 1.0f : 0.25f;
-		g_rayLines[hand] = NEW_REF(Line3DClass, (Vector3(), Vector3(0.0f, 0.0f, 1.0f),
+		g_rayLines[hand] = NEW_REF(QuestFeedbackLine3DClass, (Vector3(), Vector3(0.0f, 0.0f, 1.0f),
 			1.0f, red, green, blue, 0.90f));
 		g_pointerScene->Add_Render_Object(g_rayLines[hand]);
 		g_rayLines[hand]->Set_Hidden(true);
@@ -509,12 +593,12 @@ void ensurePointerScene()
 
 void hidePointerVisuals()
 {
-	for (Line3DClass *line : g_rayLines) {
+	for (QuestFeedbackLine3DClass *line : g_rayLines) {
 		if (line != nullptr) {
 			line->Set_Hidden(true);
 		}
 	}
-	for (Line3DClass *line : g_boxLines) {
+	for (QuestFeedbackLine3DClass *line : g_boxLines) {
 		if (line != nullptr) {
 			line->Set_Hidden(true);
 		}
@@ -760,7 +844,7 @@ void updateBoxVisual()
 {
 	ensurePointerScene();
 	if (!g_boxSelection.boxing || TheTerrainLogic == nullptr) {
-		for (Line3DClass *line : g_boxLines) {
+		for (QuestFeedbackLine3DClass *line : g_boxLines) {
 			line->Set_Hidden(true);
 		}
 		return;
@@ -1693,6 +1777,7 @@ void updateCamera(const QuestXRControllerState &leftController,
 
 extern "C" void QuestVRInput_Update()
 {
+    g_pointerDiagnostics.initialize(SDL_GetAndroidInternalStoragePath());
 	if (TheGameLogic == nullptr || !TheGameLogic->isInGame()) {
 		g_boxSelection = {};
 		// GeneralsX @bugfix Codex 16/09/2026 A deliberately selected
@@ -1859,27 +1944,66 @@ extern "C" void QuestVRInput_Update()
 void QuestVRInput_Render(CameraClass *camera)
 {
 	if (camera != nullptr && g_pointerScene != nullptr) {
-		WW3D::Render(g_pointerScene, camera);
-		// GeneralsX @bugfix Codex 18/09/2026 Render each selected-object health
-		// line outside SimpleScene so scene culling and insertion order cannot
-		// erase this controller-selection feedback across process restarts.
+		// GeneralsX @bugfix Codex 21/10/2026 Draw feedback immediately in the current eye, never through the shared static-sort list.
+        g_pointerDiagnostics.initialize(SDL_GetAndroidInternalStoragePath());
+        const bool diagnosticSample=g_pointerDiagnostics.due();
+        camera->Apply();
+        DX8Wrapper::Apply_Render_State_Changes();
+        auto *device=DX8Wrapper::_Get_D3D_Device8();
+        QuestFeedbackPass pass(device);
 		RenderInfoClass overlayRenderInfo(*camera);
-		for (Int marker = 0; marker < kMaximumSelectionMarkers; ++marker) {
-			if (g_healthFill[marker] != nullptr && !g_healthFill[marker]->Is_Hidden()) {
-				g_healthFill[marker]->Render(overlayRenderInfo);
-			}
-		}
+        unsigned attempts=0,failures=0;
+        HRESULT lastDraw=S_OK;
+        auto draw=[&](QuestFeedbackLine3DClass *line) {
+            if (!line||line->Is_Hidden()||!line->geometry().valid||FAILED(pass.setup)) return;
+            const unsigned before=line->draws;
+            line->Render(overlayRenderInfo);
+            attempts+=line->draws-before;
+            if (FAILED(line->lastResult)) { ++failures; lastDraw=line->lastResult; }
+        };
+        for (auto *line:g_rayLines) draw(line);
+        for (auto *line:g_boxLines) draw(line);
+        for (auto *line:g_healthFill) draw(line);
+        DWORD actualFvf=0;
+        HRESULT fvfResult=S_OK;
+        D3DMATRIX view{},projection{};
+        HRESULT viewResult=S_OK,projectionResult=S_OK;
+        if (diagnosticSample&&device) {
+            fvfResult=device->GetVertexShader(&actualFvf);
+            viewResult=device->GetTransform(D3DTS_VIEW,&view);
+            projectionResult=device->GetTransform(D3DTS_PROJECTION,&projection);
+        }
+        pass.finish();
+        if (diagnosticSample) {
+            QuestXRControllerState controller{};
+            const bool haveController=QuestXR_GetControllerState(kRightHand,&controller);
+            auto *ray=g_rayLines[kRightHand];
+            const DrawableList *selected=TheInGameUI?TheInGameUI->getAllSelectedDrawables():nullptr;
+            bool matricesFinite=true;
+            for (unsigned i=0;i<4;++i) for (unsigned j=0;j<4;++j)
+                matricesFinite=matricesFinite&&std::isfinite(view.m[i][j])&&std::isfinite(projection.m[i][j]);
+            char line[1024];
+            std::snprintf(line,sizeof(line),
+                "t_ms=%lld controller=%d connected=%u pose=%u menu=%u buttons=0x%x selected=%d boxing=%d scale=%.3f "
+                "ray_hidden=%d mesh_valid=%d length=%.6f width=%.6f draws=%u failed=%u "
+                "setup=0x%08x draw=0x%08x restore=0x%08x fvf=0x%x fvf_hr=0x%08x view_hr=0x%08x proj_hr=0x%08x matrices_finite=%d",
+                static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()),
+                haveController?1:0,controller.connected,controller.poseValid,controller.menuPointValid,controller.buttons,
+                selected?static_cast<int>(selected->size()):-1,g_boxSelection.boxing?1:0,g_worldTransform.worldUnitsPerMeter,
+                !ray||ray->Is_Hidden()?1:0,ray&&ray->geometry().valid?1:0,ray?ray->geometry().length:0.0f,ray?ray->geometry().width:0.0f,
+                attempts,failures,static_cast<unsigned>(pass.setup),static_cast<unsigned>(lastDraw),static_cast<unsigned>(pass.restore),
+                static_cast<unsigned>(actualFvf),static_cast<unsigned>(fvfResult),static_cast<unsigned>(viewResult),static_cast<unsigned>(projectionResult),matricesFinite?1:0);
+            g_pointerDiagnostics.write(line);
+        }
 
-		// GeneralsX @feature Codex 18/09/2026 Sample the actual render-object
-		// visibility chosen by SimpleScene. This distinguishes input-state loss
-		// from per-eye frustum/render loss on a restarted Quest process.
+		// GeneralsX @feature Codex 21/10/2026 Report submitted feedback, not the old SimpleScene visibility flag.
 		static UnsignedInt diagnosticRenders = 0;
 		if (++diagnosticRenders >= 120) {
 			diagnosticRenders = 0;
 			Int visibleBoxes = 0;
 			Int visibleFills = 0;
-			for (Line3DClass *line : g_boxLines) {
-				if (line != nullptr && !line->Is_Hidden() && line->Is_Visible()) {
+			for (QuestFeedbackLine3DClass *line : g_boxLines) {
+				if (line != nullptr && !line->Is_Hidden() && line->geometry().valid) {
 					++visibleBoxes;
 				}
 			}
@@ -1892,12 +2016,12 @@ void QuestVRInput_Render(CameraClass *camera)
 			const DrawableList *selected = TheInGameUI != nullptr
 				? TheInGameUI->getAllSelectedDrawables() : nullptr;
 			__android_log_print(ANDROID_LOG_INFO, "GeneralsXR",
-				"XR visuals: selected=%d boxing=%d visible_box=%d visible_health=%d "
-				"ray_hidden=%d ray_visible=%d scale=%.1f",
+				"XR visuals v2: selected=%d boxing=%d box_meshes=%d health_meshes=%d "
+				"ray_hidden=%d ray_mesh_valid=%d scale=%.1f",
 				selected != nullptr ? static_cast<Int>(selected->size()) : -1,
 				g_boxSelection.boxing ? 1 : 0, visibleBoxes, visibleFills,
 				g_rayLines[kRightHand] == nullptr || g_rayLines[kRightHand]->Is_Hidden() ? 1 : 0,
-				g_rayLines[kRightHand] != nullptr && g_rayLines[kRightHand]->Is_Visible() ? 1 : 0,
+				g_rayLines[kRightHand] != nullptr && g_rayLines[kRightHand]->geometry().valid ? 1 : 0,
 				g_worldTransform.worldUnitsPerMeter);
 		}
 	}
@@ -2028,6 +2152,7 @@ void QuestVRInput_DrawUiOverlay()
 
 void QuestVRInput_Shutdown()
 {
+	g_pointerDiagnostics.close();
 	QuestVRKeyboard::Shutdown();
 	if (TheDisplayStringManager != nullptr) {
 		for (DisplayString *&string : g_radialStrings) {
@@ -2037,7 +2162,7 @@ void QuestVRInput_Shutdown()
 			}
 		}
 	}
-	for (Line3DClass *&line : g_rayLines) {
+	for (QuestFeedbackLine3DClass *&line : g_rayLines) {
 		if (line != nullptr) {
 			if (g_pointerScene != nullptr) {
 				g_pointerScene->Remove_Render_Object(line);
@@ -2046,7 +2171,7 @@ void QuestVRInput_Shutdown()
 			line = nullptr;
 		}
 	}
-	for (Line3DClass *&line : g_boxLines) {
+	for (QuestFeedbackLine3DClass *&line : g_boxLines) {
 		if (line != nullptr) {
 			if (g_pointerScene != nullptr) {
 				g_pointerScene->Remove_Render_Object(line);
